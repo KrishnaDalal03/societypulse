@@ -121,7 +121,7 @@ MOBILE_UI = """<!doctype html>
       --warning-container: #452806;
       --on-warning-container: #FDE68A;
       --bg: #0F1418;
-      --header-bg: rgba(15, 20, 24, 0.92);
+      --header-bg: rgba(15, 20, 24, 0.94);
       --surface-low: #171C20;
       --surface: #1B2024;
       --surface-high: #252B2F;
@@ -149,7 +149,7 @@ MOBILE_UI = """<!doctype html>
       --warning-container: #FEF3C7;
       --on-warning-container: #451A03;
       --bg: #F4F7FA;
-      --header-bg: rgba(244, 247, 250, 0.92);
+      --header-bg: rgba(244, 247, 250, 0.94);
       --surface-low: #EEF2F6;
       --surface: #FFFFFF;
       --surface-high: #E2E8F0;
@@ -197,81 +197,89 @@ MOBILE_UI = """<!doctype html>
     }
 
     .header-inner {
-      max-width: 1280px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
-    .brand-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 38px; height: 38px; border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px;
       background: var(--primary-container); color: var(--primary);
-      display: grid; place-items: center; font-weight: 700;
+      display: grid; place-items: center;
     }
-    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
     .brand-sub { font-size: 12px; color: var(--on-surface-variant); }
 
-    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
-    .wing-group {
-      display: flex; flex-wrap: wrap; gap: 4px;
-      background: var(--surface-low); padding: 4px;
-      border-radius: 10px; border: 1px solid var(--outline-variant);
-    }
-
-    .wing-btn {
-      background: transparent; color: var(--on-surface-variant);
-      border: 0; border-radius: 7px; padding: 6px 10px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .wing-btn.active { background: var(--primary-container); color: var(--on-primary-container); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     button {
       font-family: inherit;
       border: 0; border-radius: 10px;
       padding: 8px 13px; font-size: 13px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      white-space: nowrap;
     }
 
     .btn-primary { background: var(--primary); color: var(--on-primary); }
-    .btn-surface { background: var(--surface-high); color: var(--on-surface); border: 1px solid var(--outline-variant); }
+    .btn-surface { background: var(--surface); color: var(--on-surface); border: 1px solid var(--outline-variant); }
     .btn-success { background: var(--success-container); color: var(--on-success-container); border: 1px solid var(--success); }
     .btn-danger { background: var(--error-container); color: var(--on-error-container); border: 1px solid rgba(255,180,171,0.25); }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
 
     main {
-      max-width: 1280px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
+
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wing-group {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      background: var(--surface); padding: 4px;
+      border-radius: 11px; border: 1px solid var(--outline-variant);
+    }
+
+    .wing-btn {
+      background: transparent; color: var(--on-surface-variant);
+      border: 0; border-radius: 8px; padding: 6px 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .wing-btn.active { background: var(--primary-container); color: var(--on-primary-container); }
 
     .admin-bar {
       display: none;
       background: var(--surface);
       border: 1px solid var(--primary);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 16px;
       flex-direction: column;
       gap: 12px;
     }
     .admin-bar.show { display: flex; }
     .admin-top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .admin-wing-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .admin-wing-form input { width: 160px; margin: 0; }
+    .admin-wing-form input { width: 150px; margin: 0; }
     .admin-res-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
-      padding-top: 10px;
+      padding-top: 12px;
       border-top: 1px solid var(--outline-variant);
     }
     @media (max-width: 960px) { .admin-res-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -293,12 +301,12 @@ MOBILE_UI = """<!doctype html>
       padding: 16px;
     }
     .stat-label { font-size: 12px; color: var(--on-surface-variant); display: flex; justify-content: space-between; align-items: center; }
-    .stat-val { font-size: 30px; line-height: 36px; font-weight: 700; margin-top: 8px; letter-spacing: -0.5px; }
+    .stat-val { font-size: 28px; line-height: 34px; font-weight: 700; margin-top: 8px; letter-spacing: -0.5px; }
 
     .main-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 20px;
+      gap: 18px;
       align-items: start;
     }
     .col-left { grid-column: span 7; display: flex; flex-direction: column; gap: 12px; }
@@ -318,7 +326,7 @@ MOBILE_UI = """<!doctype html>
       display: flex; justify-content: space-between; align-items: center;
       gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
     }
-    .panel-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .panel-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 
     .inc-card {
       background: var(--surface-low);
@@ -326,7 +334,7 @@ MOBILE_UI = """<!doctype html>
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 10px;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s ease;
     }
     .inc-card:hover { border-color: var(--primary); }
     .inc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -361,7 +369,7 @@ MOBILE_UI = """<!doctype html>
       background: transparent; color: var(--on-surface-variant);
       border-radius: 7px; padding: 7px 10px; font-size: 12px;
     }
-    .tab-btn.active { background: var(--surface-high); color: var(--on-surface); }
+    .tab-btn.active { background: var(--surface); color: var(--on-surface); border: 1px solid var(--outline-variant); }
 
     .item-row {
       background: var(--surface-low);
@@ -395,7 +403,7 @@ MOBILE_UI = """<!doctype html>
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--outline-variant);
       border-radius: 16px; padding: 20px;
     }
@@ -422,24 +430,21 @@ MOBILE_UI = """<!doctype html>
 <body>
   <header>
     <div class="header-inner">
-      <div class="brand-left">
+      <div class="brand-group">
+        <div class="brand-badge"><span class="material-symbols-outlined">apartment</span></div>
+        <div>
+          <div class="brand-title" id="societyName">Greenwood Estates</div>
+          <div class="brand-sub">Resident Issue Triage &amp; Incident Console</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
         <button type="button" class="btn-surface btn-sm" id="themeBtn" onclick="toggleTheme()" title="Switch Light/Dark Theme">
           <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
           <span id="themeLabel">Dark</span>
         </button>
-        <div class="brand">
-          <div class="brand-badge"><span class="material-symbols-outlined">apartment</span></div>
-          <div>
-            <div class="brand-title" id="societyName">Greenwood Estates</div>
-            <div class="brand-sub">Resident Triage &amp; Incident Command</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="controls-row">
-        <div class="wing-group" id="wingFilter"></div>
-        <button type="button" class="btn-surface" id="showResidentsBtn" onclick="showResidentsDirectory()">
-          <span class="material-symbols-outlined">group</span> Show Residents
+        <button type="button" class="btn-surface" onclick="loadState()">
+          <span class="material-symbols-outlined">refresh</span> Sync
         </button>
         <button type="button" class="btn-surface" id="adminBtn" onclick="handleAdminClick()">
           <span class="material-symbols-outlined">admin_panel_settings</span>
@@ -448,19 +453,21 @@ MOBILE_UI = """<!doctype html>
         <button type="button" class="btn-primary" onclick="openTriage()">
           <span class="material-symbols-outlined">add_comment</span> Triage Message
         </button>
-        <button type="button" class="btn-surface" onclick="loadState()">
-          <span class="material-symbols-outlined">refresh</span> Sync
-        </button>
       </div>
     </div>
   </header>
 
   <main>
+    <div class="subbar">
+      <div class="wing-group" id="wingFilter"></div>
+      <div class="item-sub" id="modeHint">Resident view: select Wing, Floor &amp; Flat to report an issue.</div>
+    </div>
+
     <div class="admin-bar" id="adminBar">
       <div class="admin-top-row">
         <div>
-          <strong>Admin Mode Active</strong>
-          <span class="item-sub" style="margin-left:8px;">Add wings &amp; wing/floor/flat members (Owner / Tenant), edit member details, resolve, reply, or merge.</span>
+          <strong>Admin Controls</strong>
+          <span class="item-sub" style="margin-left:8px;">Manage wings, residents (Owner / Tenant), incident replies, merges &amp; resolution.</span>
         </div>
         <div class="admin-wing-form">
           <input id="newWingInput" placeholder="New wing (e.g. E)" />
@@ -530,16 +537,12 @@ MOBILE_UI = """<!doctype html>
       </div>
 
       <div class="col-right">
-        <div class="panel" id="ledgerPanel">
+        <div class="panel">
           <div class="panel-title" style="margin-bottom:12px;">
             <span class="material-symbols-outlined" style="color:var(--secondary)">receipt_long</span>
             Operations Ledger
           </div>
-          <div class="tabs">
-            <button type="button" class="tab-btn active" data-tab="logs" onclick="switchTab('logs')">Logs</button>
-            <button type="button" class="tab-btn" data-tab="tickets" onclick="switchTab('tickets')">Tickets</button>
-            <button type="button" class="tab-btn" data-tab="residents" onclick="switchTab('residents')">Residents</button>
-          </div>
+          <div class="tabs" id="ledgerTabs"></div>
           <div id="ledgerList"></div>
         </div>
       </div>
@@ -573,7 +576,7 @@ MOBILE_UI = """<!doctype html>
   <div class="modal-backdrop" id="editMemberModal">
     <div class="modal">
       <div class="modal-head">
-        <div class="modal-title">Edit Member Details</div>
+        <div class="modal-title">Edit Resident</div>
         <button type="button" class="btn-surface btn-sm" onclick="closeModal('editMemberModal')">
           <span class="material-symbols-outlined">close</span>
         </button>
@@ -595,14 +598,14 @@ MOBILE_UI = """<!doctype html>
         </div>
         <label>Owner / Tenant Name</label>
         <input id="editResName" required />
-        <label>Status</label>
+        <label>Occupancy Type</label>
         <select id="editResRole">
           <option value="Owner">Owner</option>
           <option value="Tenant">Tenant</option>
         </select>
         <div class="modal-actions">
           <button type="button" class="btn-surface" onclick="closeModal('editMemberModal')">Cancel</button>
-          <button type="submit" class="btn-primary">Save Member</button>
+          <button type="submit" class="btn-primary">Save Resident</button>
         </div>
       </form>
     </div>
@@ -612,7 +615,7 @@ MOBILE_UI = """<!doctype html>
   <div class="modal-backdrop" id="triageModal">
     <div class="modal">
       <div class="modal-head">
-        <div class="modal-title">My Profile &amp; Issue Triage</div>
+        <div class="modal-title">Submit Issue Triage</div>
         <button type="button" class="btn-surface btn-sm" onclick="closeModal('triageModal')">
           <span class="material-symbols-outlined">close</span>
         </button>
@@ -638,10 +641,10 @@ MOBILE_UI = """<!doctype html>
             <span id="profileOccupantName">Select a flat</span>
             <span class="chip" id="profileOccupantRole">—</span>
           </div>
-          <div class="item-sub" id="profileOccupantLocation">Your profile details for this flat will appear here.</div>
+          <div class="item-sub" id="profileOccupantLocation">Resident name and Owner/Tenant status for this flat.</div>
         </div>
 
-        <label>Select Issue</label>
+        <label>Issue Category</label>
         <select id="triageIssueType">
           <option value="Water Supply">Water Supply</option>
           <option value="Power / Lift">Power / Lift</option>
@@ -776,24 +779,10 @@ MOBILE_UI = """<!doctype html>
           const owners = WING_OWNERS[wing][f - 1];
           for (let u = 1; u <= 3; u++) {
             const flat = `${f}0${u}`;
-            list.push({
-              id: `res_${wing}_${flat}`,
-              name: owners[u - 1],
-              wing,
-              floor: String(f),
-              flat,
-              role: "Owner"
-            });
+            list.push({ id: `res_${wing}_${flat}`, name: owners[u - 1], wing, floor: String(f), flat, role: "Owner" });
           }
           const tFlat = `${f}04`;
-          list.push({
-            id: `res_${wing}_${tFlat}`,
-            name: WING_TENANTS[wing][f - 1],
-            wing,
-            floor: String(f),
-            flat: tFlat,
-            role: "Tenant"
-          });
+          list.push({ id: `res_${wing}_${tFlat}`, name: WING_TENANTS[wing][f - 1], wing, floor: String(f), flat: tFlat, role: "Tenant" });
         }
       }
       return list;
@@ -842,17 +831,34 @@ MOBILE_UI = """<!doctype html>
       const btn = document.getElementById("adminBtn");
       const label = document.getElementById("adminLabel");
       const bar = document.getElementById("adminBar");
+      const hint = document.getElementById("modeHint");
       if (isAdmin) {
         btn.className = "btn-success";
         label.textContent = "Admin Active";
         bar.classList.add("show");
+        hint.textContent = "Admin view: full access to residents, edits, replies, merges & resolution.";
         populateWingSelect("resWingInput");
       } else {
+        if (activeTab === "residents") activeTab = "logs";
         btn.className = "btn-surface";
         label.textContent = "Admin Login";
         bar.classList.remove("show");
+        hint.textContent = "Resident view: select Wing, Floor & Flat to report an issue.";
       }
+      renderTabs();
       renderAll();
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("ledgerTabs");
+      const tabs = [
+        { id: "logs", label: "Logs" },
+        { id: "tickets", label: "Tickets" }
+      ];
+      if (isAdmin) tabs.push({ id: "residents", label: "Residents" });
+      tabsEl.innerHTML = tabs.map(t =>
+        `<button type="button" class="tab-btn ${activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">${t.label}</button>`
+      ).join("");
     }
 
     function handleAdminClick() {
@@ -884,7 +890,6 @@ MOBILE_UI = """<!doctype html>
 
     function getWings(st) {
       const s = new Set(["all", "A", "B", "C", "D", ...customWings]);
-      for (const r of getAllResidents()) if (r.wing) s.add(String(r.wing));
       for (const x of (st.master_incidents || [])) if (x.wing) s.add(String(x.wing));
       for (const x of (st.tickets || [])) if (x.wing) s.add(String(x.wing));
       return Array.from(s);
@@ -929,11 +934,7 @@ MOBILE_UI = """<!doctype html>
       }
       customResidents.push({
         id: "res_" + Date.now().toString().slice(-6),
-        wing,
-        floor,
-        flat,
-        name,
-        role
+        wing, floor, flat, name, role
       });
       persistMeta();
       document.getElementById("resFloorInput").value = "";
@@ -969,11 +970,6 @@ MOBILE_UI = """<!doctype html>
       closeModal("editMemberModal");
       renderAll();
     });
-
-    function showResidentsDirectory() {
-      switchTab("residents");
-      document.getElementById("ledgerPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
 
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, c => ({
@@ -1034,10 +1030,10 @@ MOBILE_UI = """<!doctype html>
       const locEl = document.getElementById("profileOccupantLocation");
 
       if (!opt || !opt.value) {
-        nameEl.textContent = "No member registered for this selection";
+        nameEl.textContent = "No resident registered for this selection";
         roleEl.className = "chip";
         roleEl.textContent = "—";
-        locEl.textContent = "Admin can add a member with Wing, Floor, Flat No., and Owner/Tenant name.";
+        locEl.textContent = "Select another Wing, Floor, or Flat.";
         return;
       }
       const name = opt.dataset.name || "";
@@ -1049,7 +1045,7 @@ MOBILE_UI = """<!doctype html>
       nameEl.textContent = name;
       roleEl.className = role === "Tenant" ? "chip chip-tenant" : "chip chip-owner";
       roleEl.textContent = role;
-      locEl.textContent = `My Profile: Wing ${wing} · Floor ${floor} · Flat ${flat} (${role})`;
+      locEl.textContent = `Wing ${wing} · Floor ${floor} · Flat ${flat} (${role})`;
     }
 
     function openTriage(prefillWing = "", prefillFloor = "", prefillFlat = "") {
@@ -1066,8 +1062,9 @@ MOBILE_UI = """<!doctype html>
     }
 
     function switchTab(tab) {
+      if (tab === "residents" && !isAdmin) return;
       activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      renderTabs();
       renderLedger();
     }
 
@@ -1164,7 +1161,7 @@ MOBILE_UI = """<!doctype html>
       const container = document.getElementById("incidentsList");
 
       if (!list.length) {
-        container.innerHTML = `<div class="empty">No master incidents yet. Submit a triage report or merge tickets as Admin.</div>`;
+        container.innerHTML = `<div class="empty">No master incidents yet. Submit a triage report to begin.</div>`;
         return;
       }
 
@@ -1253,9 +1250,14 @@ MOBILE_UI = """<!doctype html>
         return;
       }
 
+      if (!isAdmin) {
+        box.innerHTML = `<div class="empty">Resident directory is restricted to Admin login.</div>`;
+        return;
+      }
+
       const residents = getAllResidents().filter(matchesWing);
       if (!residents.length) {
-        box.innerHTML = `<div class="empty">No residents in this wing. Add members in Admin Mode.</div>`;
+        box.innerHTML = `<div class="empty">No residents in this wing.</div>`;
         return;
       }
       box.innerHTML = residents.map(r => {
@@ -1271,10 +1273,9 @@ MOBILE_UI = """<!doctype html>
                 Wing ${esc(r.wing || "-")} · Floor ${esc(r.floor || "-")} · Flat ${esc(r.flat || "-")}
               </div>
             </div>
-            <div style="display:flex;gap:6px;">
-              ${isAdmin ? `<button type="button" class="btn-surface btn-sm" onclick="openEditMember('${esc(r.id)}')"><span class="material-symbols-outlined">edit</span> Edit</button>` : ""}
-              <button type="button" class="btn-surface btn-sm" onclick="openTriage('${esc(r.wing || "")}', '${esc(r.floor || "")}', '${esc(r.flat || "")}')">My Profile &amp; Triage</button>
-            </div>
+            <button type="button" class="btn-surface btn-sm" onclick="openEditMember('${esc(r.id)}')">
+              <span class="material-symbols-outlined">edit</span> Edit
+            </button>
           </div>
         `;
       }).join("");
@@ -1596,6 +1597,7 @@ def index():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
 
 
 
