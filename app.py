@@ -438,6 +438,9 @@ MOBILE_UI = """<!doctype html>
 
       <div class="controls-row">
         <div class="wing-group" id="wingFilter"></div>
+        <button type="button" class="btn-surface" id="showResidentsBtn" onclick="showResidentsDirectory()">
+          <span class="material-symbols-outlined">group</span> Show Residents
+        </button>
         <button type="button" class="btn-surface" id="adminBtn" onclick="handleAdminClick()">
           <span class="material-symbols-outlined">admin_panel_settings</span>
           <span id="adminLabel">Admin Login</span>
@@ -460,7 +463,7 @@ MOBILE_UI = """<!doctype html>
           <span class="item-sub" style="margin-left:8px;">Add wings &amp; wing/floor/flat members (Owner / Tenant), edit member details, resolve, reply, or merge.</span>
         </div>
         <div class="admin-wing-form">
-          <input id="newWingInput" placeholder="New wing (e.g. A, E)" />
+          <input id="newWingInput" placeholder="New wing (e.g. E)" />
           <button type="button" class="btn-primary btn-sm" onclick="addWing()">
             <span class="material-symbols-outlined">add</span> Add Wing
           </button>
@@ -473,7 +476,7 @@ MOBILE_UI = """<!doctype html>
 
       <div class="admin-res-grid">
         <select id="resWingInput" title="Wing"></select>
-        <input id="resFloorInput" placeholder="Floor (e.g. 4)" required />
+        <input id="resFloorInput" placeholder="Floor (1-7)" required />
         <input id="resFlatInput" placeholder="Flat No. (e.g. 402)" required />
         <input id="resNameInput" placeholder="Owner / Tenant Name" required />
         <select id="resRoleInput">
@@ -527,7 +530,7 @@ MOBILE_UI = """<!doctype html>
       </div>
 
       <div class="col-right">
-        <div class="panel">
+        <div class="panel" id="ledgerPanel">
           <div class="panel-title" style="margin-bottom:12px;">
             <span class="material-symbols-outlined" style="color:var(--secondary)">receipt_long</span>
             Operations Ledger
@@ -721,12 +724,82 @@ MOBILE_UI = """<!doctype html>
 
   <script>
     const ADMIN_PASSCODE = "admin123";
-    const DEFAULT_RESIDENTS = [
-      { id: "res_1", name: "Aarav Sharma", wing: "B", floor: "4", flat: "402", role: "Owner" },
-      { id: "res_2", name: "Priya Nair", wing: "B", floor: "4", flat: "404", role: "Tenant" },
-      { id: "res_3", name: "Rohan Verma", wing: "C", floor: "2", flat: "201", role: "Owner" },
-      { id: "res_4", name: "Meera Kulkarni", wing: "D", floor: "6", flat: "603", role: "Tenant" }
-    ];
+    const WING_OWNERS = {
+      A: [
+        ["Aarav Mehta","Kavita Deshmukh","Rajesh Nair"],
+        ["Vikram Joshi","Neha Kulkarni","Siddharth Rao"],
+        ["Aditya Verma","Divya Sharma","Manish Gupta"],
+        ["Nikhil Iyer","Ritu Malhotra","Pranav Hegde"],
+        ["Harish Choudhary","Swati Patwardhan","Deepanshu Jain"],
+        ["Gaurav Bansal","Pallavi Gokhale","Varun Khanna"],
+        ["Sandeep Kulkarni","Meenakshi Reddy","Tarun Saxena"]
+      ],
+      B: [
+        ["Rohan Kulkarni","Snehal More","Vivek Chauhan"],
+        ["Aman Agarwal","Shweta Joshi","Kunal Sinha"],
+        ["Pradeep Yadav","Anjali Hegde","Saurabh Mishra"],
+        ["Aarav Sharma","Bhavna Shah","Devendra Pawar"],
+        ["Raghavendra Rao","Madhuri Sawant","Yuvraj Singh"],
+        ["Sameer Sheikh","Supriya Nene","Harshvardhan Kale"],
+        ["Ashwin Menon","Rashmi Pendse","Chirag Desai"]
+      ],
+      C: [
+        ["Rohan Verma","Archana Phadke","Mohit Pandey"],
+        ["Karan Bedi","Vaishali Kamath","Lalit Solanki"],
+        ["Abhinav Sethi","Geetanjali Rane","Tushar Chavan"],
+        ["Pratik Bhosale","Namrata Dixit","Alok Srivastava"],
+        ["Hemant Gaikwad","Sonali Apte","Naveen Gill"],
+        ["Rajat Oberoi","Pranita Shirke","Sudhir Mahajan"],
+        ["Girish Dalvi","Aparna Vaidya","Piyush Malviya"]
+      ],
+      D: [
+        ["Mahesh Shinde","Rupali Chitale","Vineet Arora"],
+        ["Chetan Jadhav","Kanchan Date","Ankur Rathore"],
+        ["Sanjay Kadam","Rohini Barve","Mayank Soni"],
+        ["Deepak Patil","Manisha Kelkar","Rakesh Tandon"],
+        ["Jayesh Thorat","Smita Bapat","Kartik Luthra"],
+        ["Meera Kulkarni","Vandana Ogale","Yogesh Mane"],
+        ["Nilesh Pawaskar","Seema Ranade","Sumit Kohli"]
+      ]
+    };
+    const WING_TENANTS = {
+      A: ["Sneha Pillai","Pooja Menon","Ananya Das","Tanvi Kapoor","Nidhi Tiwari","Shruti Bose","Ishita Sen"],
+      B: ["Priya Nair","Kriti Dubey","Rhea Chatterjee","Simran Kaur","Karishma Varma","Aditi Ghosh","Maya Krishnan"],
+      C: ["Disha Roy","Komal Trivedi","Sakshi Bhatt","Palak Chawla","Ayesha Khan","Tanya Dutta","Nupur Chakraborty"],
+      D: ["Sana Mirza","Lavanya Pillai","Zoya Siddiqui","Shreya Sengupta","Ritika Paul","Aishwarya Nair","Ira Mukherjee"]
+    };
+
+    function buildDefaultResidents() {
+      const list = [];
+      for (const wing of ["A", "B", "C", "D"]) {
+        for (let f = 1; f <= 7; f++) {
+          const owners = WING_OWNERS[wing][f - 1];
+          for (let u = 1; u <= 3; u++) {
+            const flat = `${f}0${u}`;
+            list.push({
+              id: `res_${wing}_${flat}`,
+              name: owners[u - 1],
+              wing,
+              floor: String(f),
+              flat,
+              role: "Owner"
+            });
+          }
+          const tFlat = `${f}04`;
+          list.push({
+            id: `res_${wing}_${tFlat}`,
+            name: WING_TENANTS[wing][f - 1],
+            wing,
+            floor: String(f),
+            flat: tFlat,
+            role: "Tenant"
+          });
+        }
+      }
+      return list;
+    }
+
+    const DEFAULT_RESIDENTS = buildDefaultResidents();
 
     let appState = null;
     let selectedWing = "all";
@@ -799,15 +872,7 @@ MOBILE_UI = """<!doctype html>
     }
 
     function getAllResidents() {
-      const backendRes = (appState?.residents || []).map((r, idx) => ({
-        id: r.id || ("bk_res_" + idx),
-        name: r.name || r.phone || ("Resident " + (idx + 1)),
-        wing: String(r.wing || "B"),
-        floor: String(r.floor || (r.flat ? String(r.flat)[0] : "1")),
-        flat: String(r.flat || ""),
-        role: (r.role || r.occupancy || "Owner").toLowerCase().includes("tenant") ? "Tenant" : "Owner"
-      }));
-      const combined = [...backendRes, ...DEFAULT_RESIDENTS, ...customResidents];
+      const combined = [...DEFAULT_RESIDENTS, ...customResidents];
       const map = new Map();
       for (const r of combined) {
         const ov = residentOverrides[r.id] || {};
@@ -818,7 +883,7 @@ MOBILE_UI = """<!doctype html>
     }
 
     function getWings(st) {
-      const s = new Set(["all", ...customWings]);
+      const s = new Set(["all", "A", "B", "C", "D", ...customWings]);
       for (const r of getAllResidents()) if (r.wing) s.add(String(r.wing));
       for (const x of (st.master_incidents || [])) if (x.wing) s.add(String(x.wing));
       for (const x of (st.tickets || [])) if (x.wing) s.add(String(x.wing));
@@ -829,10 +894,9 @@ MOBILE_UI = """<!doctype html>
       const sel = document.getElementById(selectId);
       if (!sel) return;
       const wings = getWings(appState || {}).filter(w => w !== "all");
-      const list = wings.length ? wings : ["B", "C", "D"];
-      sel.innerHTML = list.map(w => `<option value="${esc(w)}">Wing ${esc(w)}</option>`).join("");
-      if (preferredWing && list.includes(preferredWing)) sel.value = preferredWing;
-      else if (selectedWing !== "all" && list.includes(selectedWing)) sel.value = selectedWing;
+      sel.innerHTML = wings.map(w => `<option value="${esc(w)}">Wing ${esc(w)}</option>`).join("");
+      if (preferredWing && wings.includes(preferredWing)) sel.value = preferredWing;
+      else if (selectedWing !== "all" && wings.includes(selectedWing)) sel.value = selectedWing;
     }
 
     function addWing() {
@@ -906,6 +970,11 @@ MOBILE_UI = """<!doctype html>
       renderAll();
     });
 
+    function showResidentsDirectory() {
+      switchTab("residents");
+      document.getElementById("ledgerPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -928,7 +997,7 @@ MOBILE_UI = """<!doctype html>
       const wing = document.getElementById("triageWing").value;
       const floorSel = document.getElementById("triageFloor");
       const wingResidents = getAllResidents().filter(r => String(r.wing) === String(wing));
-      const floors = Array.from(new Set(wingResidents.map(r => String(r.floor || "")).filter(Boolean)));
+      const floors = Array.from(new Set(wingResidents.map(r => String(r.floor || "")).filter(Boolean))).sort((a, b) => Number(a) - Number(b));
       if (!floors.length) {
         floorSel.innerHTML = `<option value="">No floors</option>`;
       } else {
@@ -1527,6 +1596,8 @@ def index():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
+
 
 
 
