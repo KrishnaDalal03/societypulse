@@ -274,7 +274,7 @@ MOBILE_UI = """<!doctype html>
       padding-top: 10px;
       border-top: 1px solid var(--outline-variant);
     }
-    @media (max-width: 900px) { .admin-res-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 960px) { .admin-res-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 480px) { .admin-res-grid { grid-template-columns: 1fr; } }
     .admin-res-grid input, .admin-res-grid select { margin: 0; }
 
@@ -374,6 +374,14 @@ MOBILE_UI = """<!doctype html>
     .item-sub { font-size: 12px; color: var(--on-surface-variant); margin-top: 4px; }
     .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
+    .profile-card {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
     .empty {
       text-align: center; padding: 24px 12px;
       color: var(--on-surface-variant); font-size: 13px;
@@ -449,7 +457,7 @@ MOBILE_UI = """<!doctype html>
       <div class="admin-top-row">
         <div>
           <strong>Admin Mode Active</strong>
-          <span class="item-sub" style="margin-left:8px;">Manage wings &amp; wing/floor-wise residents (Owner / Tenant).</span>
+          <span class="item-sub" style="margin-left:8px;">Add wings &amp; wing/floor/flat members (Owner / Tenant), edit member details, resolve, reply, or merge.</span>
         </div>
         <div class="admin-wing-form">
           <input id="newWingInput" placeholder="New wing (e.g. A, E)" />
@@ -464,16 +472,16 @@ MOBILE_UI = """<!doctype html>
       </div>
 
       <div class="admin-res-grid">
-        <input id="resNameInput" placeholder="Resident Name" />
-        <select id="resWingInput"></select>
-        <input id="resFloorInput" placeholder="Floor (e.g. 4)" />
-        <input id="resFlatInput" placeholder="Flat (e.g. 402)" />
+        <select id="resWingInput" title="Wing"></select>
+        <input id="resFloorInput" placeholder="Floor (e.g. 4)" required />
+        <input id="resFlatInput" placeholder="Flat No. (e.g. 402)" required />
+        <input id="resNameInput" placeholder="Owner / Tenant Name" required />
         <select id="resRoleInput">
           <option value="Owner">Owner</option>
           <option value="Tenant">Tenant</option>
         </select>
         <button type="button" class="btn-primary btn-sm" onclick="addResident()">
-          <span class="material-symbols-outlined">person_add</span> Add Resident
+          <span class="material-symbols-outlined">person_add</span> Add Member
         </button>
       </div>
     </div>
@@ -558,30 +566,77 @@ MOBILE_UI = """<!doctype html>
     </div>
   </div>
 
-  <!-- Triage Modal: Choose Wing -> Floor -> Name from Dropdown -->
+  <!-- Edit Member Modal (Admin Only) -->
+  <div class="modal-backdrop" id="editMemberModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Edit Member Details</div>
+        <button type="button" class="btn-surface btn-sm" onclick="closeModal('editMemberModal')">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="editMemberForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <div>
+            <label>Wing</label>
+            <select id="editResWing" required></select>
+          </div>
+          <div>
+            <label>Floor</label>
+            <input id="editResFloor" required />
+          </div>
+          <div>
+            <label>Flat No.</label>
+            <input id="editResFlat" required />
+          </div>
+        </div>
+        <label>Owner / Tenant Name</label>
+        <input id="editResName" required />
+        <label>Status</label>
+        <select id="editResRole">
+          <option value="Owner">Owner</option>
+          <option value="Tenant">Tenant</option>
+        </select>
+        <div class="modal-actions">
+          <button type="button" class="btn-surface" onclick="closeModal('editMemberModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Triage Modal: Choose Wing -> Floor -> Flat -> Displays Owner/Tenant Name & Role -->
   <div class="modal-backdrop" id="triageModal">
     <div class="modal">
       <div class="modal-head">
-        <div class="modal-title">Report an Issue</div>
+        <div class="modal-title">My Profile &amp; Issue Triage</div>
         <button type="button" class="btn-surface btn-sm" onclick="closeModal('triageModal')">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
       <form id="triageForm">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
           <div>
-            <label>1. Choose Wing</label>
+            <label>1. Wing</label>
             <select id="triageWing" onchange="onTriageWingChange()" required></select>
           </div>
           <div>
-            <label>2. Choose Floor</label>
+            <label>2. Floor</label>
             <select id="triageFloor" onchange="onTriageFloorChange()" required></select>
+          </div>
+          <div>
+            <label>3. Flat No.</label>
+            <select id="triageFlatSelect" onchange="onTriageFlatChange()" required></select>
           </div>
         </div>
 
-        <label>3. Choose Your Name</label>
-        <select id="triageNameSelect" onchange="onTriageNameChange()" required></select>
-        <div class="item-sub" id="selectedResidentMeta" style="margin-top:6px;"></div>
+        <div class="profile-card" id="selectedProfileCard">
+          <div class="item-head">
+            <span id="profileOccupantName">Select a flat</span>
+            <span class="chip" id="profileOccupantRole">—</span>
+          </div>
+          <div class="item-sub" id="profileOccupantLocation">Your profile details for this flat will appear here.</div>
+        </div>
 
         <label>Select Issue</label>
         <select id="triageIssueType">
@@ -615,35 +670,31 @@ MOBILE_UI = """<!doctype html>
       </div>
       <div id="detailBody"></div>
 
-      <label>Incident Status</label>
-      <select id="detailStatus">
-        <option value="active">active</option>
-        <option value="resolved">resolved</option>
-      </select>
+      <div id="adminIncidentControls">
+        <label>Incident Status</label>
+        <select id="detailStatus">
+          <option value="active">active</option>
+          <option value="resolved">resolved</option>
+        </select>
 
-      <label>Admin Reply / Resolution Note</label>
-      <textarea id="detailReply" placeholder="Write a reply or update for residents..."></textarea>
+        <label>Admin Reply / Resolution Note</label>
+        <textarea id="detailReply" placeholder="Write a reply or update for residents..."></textarea>
 
-      <label>Vendor Status</label>
-      <input id="detailVendor" placeholder="e.g., Plumber dispatched" />
+        <label>Vendor Status</label>
+        <input id="detailVendor" placeholder="e.g., Plumber dispatched" />
 
-      <div id="mergeIncidentSection" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--outline-variant);">
-        <label>Merge This Incident Into Existing Incident</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <select id="mergeTargetSelect" style="flex:1;min-width:180px;"></select>
-          <button type="button" class="btn-surface btn-sm" onclick="mergeCurrentIncident()">
-            <span class="material-symbols-outlined">call_merge</span> Merge Into Target
-          </button>
+        <div id="mergeIncidentSection" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--outline-variant);">
+          <label>Merge This Incident Into Existing Incident</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="mergeTargetSelect" style="flex:1;min-width:180px;"></select>
+            <button type="button" class="btn-surface btn-sm" onclick="mergeCurrentIncident()">
+              <span class="material-symbols-outlined">call_merge</span> Merge Into Target
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="modal-actions">
-        <button type="button" class="btn-success" onclick="quickResolveModal()">
-          <span class="material-symbols-outlined">check_circle</span> Mark Resolved
-        </button>
-        <button type="button" class="btn-surface" onclick="closeModal('detailModal')">Close</button>
-        <button type="button" class="btn-primary" onclick="saveIncident()">Save Changes</button>
-      </div>
+      <div class="modal-actions" id="detailActions"></div>
     </div>
   </div>
 
@@ -680,7 +731,8 @@ MOBILE_UI = """<!doctype html>
     let appState = null;
     let selectedWing = "all";
     let customWings = JSON.parse(localStorage.getItem("sp_custom_wings") || "[]");
-    let extraResidents = JSON.parse(localStorage.getItem("sp_extra_residents") || "[]");
+    let customResidents = JSON.parse(localStorage.getItem("sp_custom_residents") || "[]");
+    let residentOverrides = JSON.parse(localStorage.getItem("sp_resident_overrides") || "{}");
     let adminReplies = JSON.parse(localStorage.getItem("sp_admin_replies") || "{}");
     let mergedRecords = JSON.parse(localStorage.getItem("sp_merged_records") || '{"merged_incident_ids":[],"merged_ticket_ids":[]}');
     let autoClusteredIncidents = JSON.parse(localStorage.getItem("sp_auto_incidents") || "[]");
@@ -688,11 +740,13 @@ MOBILE_UI = """<!doctype html>
     let showResolved = false;
     let activeTab = "logs";
     let editingIncidentId = null;
+    let editingMemberId = null;
     let mergingTicketId = null;
 
     function persistMeta() {
       localStorage.setItem("sp_custom_wings", JSON.stringify(customWings));
-      localStorage.setItem("sp_extra_residents", JSON.stringify(extraResidents));
+      localStorage.setItem("sp_custom_residents", JSON.stringify(customResidents));
+      localStorage.setItem("sp_resident_overrides", JSON.stringify(residentOverrides));
       localStorage.setItem("sp_admin_replies", JSON.stringify(adminReplies));
       localStorage.setItem("sp_merged_records", JSON.stringify(mergedRecords));
       localStorage.setItem("sp_auto_incidents", JSON.stringify(autoClusteredIncidents));
@@ -719,7 +773,7 @@ MOBILE_UI = """<!doctype html>
         btn.className = "btn-success";
         label.textContent = "Admin Active";
         bar.classList.add("show");
-        populateAdminWingSelect();
+        populateWingSelect("resWingInput");
       } else {
         btn.className = "btn-surface";
         label.textContent = "Admin Login";
@@ -731,7 +785,7 @@ MOBILE_UI = """<!doctype html>
     function handleAdminClick() {
       if (isAdmin) {
         document.getElementById("adminBar").classList.toggle("show");
-        populateAdminWingSelect();
+        populateWingSelect("resWingInput");
       } else {
         document.getElementById("adminPass").value = "";
         openModal("adminModal");
@@ -753,21 +807,32 @@ MOBILE_UI = """<!doctype html>
         flat: String(r.flat || ""),
         role: (r.role || r.occupancy || "Owner").toLowerCase().includes("tenant") ? "Tenant" : "Owner"
       }));
-      const combined = [...backendRes, ...DEFAULT_RESIDENTS, ...extraResidents];
-      const seen = new Set();
-      return combined.filter(r => {
-        const key = `${(r.name || "").toLowerCase()}|${r.wing}|${r.floor}|${r.flat}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
+      const combined = [...backendRes, ...DEFAULT_RESIDENTS, ...customResidents];
+      const map = new Map();
+      for (const r of combined) {
+        const ov = residentOverrides[r.id] || {};
+        const merged = { ...r, ...ov };
+        map.set(merged.id, merged);
+      }
+      return Array.from(map.values());
     }
 
-    function populateAdminWingSelect() {
-      const sel = document.getElementById("resWingInput");
+    function getWings(st) {
+      const s = new Set(["all", ...customWings]);
+      for (const r of getAllResidents()) if (r.wing) s.add(String(r.wing));
+      for (const x of (st.master_incidents || [])) if (x.wing) s.add(String(x.wing));
+      for (const x of (st.tickets || [])) if (x.wing) s.add(String(x.wing));
+      return Array.from(s);
+    }
+
+    function populateWingSelect(selectId, preferredWing = "") {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
       const wings = getWings(appState || {}).filter(w => w !== "all");
       const list = wings.length ? wings : ["B", "C", "D"];
       sel.innerHTML = list.map(w => `<option value="${esc(w)}">Wing ${esc(w)}</option>`).join("");
+      if (preferredWing && list.includes(preferredWing)) sel.value = preferredWing;
+      else if (selectedWing !== "all" && list.includes(selectedWing)) sel.value = selectedWing;
     }
 
     function addWing() {
@@ -782,36 +847,64 @@ MOBILE_UI = """<!doctype html>
       }
       selectedWing = val;
       inp.value = "";
-      populateAdminWingSelect();
+      populateWingSelect("resWingInput", val);
       renderAll();
     }
 
     function addResident() {
       if (!isAdmin) return;
       clearErr();
-      const name = document.getElementById("resNameInput").value.trim();
       const wing = document.getElementById("resWingInput").value;
       const floor = document.getElementById("resFloorInput").value.trim();
       const flat = document.getElementById("resFlatInput").value.trim();
+      const name = document.getElementById("resNameInput").value.trim();
       const role = document.getElementById("resRoleInput").value;
-      if (!name || !floor) {
-        showErr("Please enter Resident Name and Floor.");
+      if (!wing || !floor || !flat || !name) {
+        showErr("Please enter Wing, Floor, Flat No., and Owner/Tenant Name.");
         return;
       }
-      extraResidents.push({
+      customResidents.push({
         id: "res_" + Date.now().toString().slice(-6),
-        name,
         wing,
         floor,
         flat,
+        name,
         role
       });
       persistMeta();
-      document.getElementById("resNameInput").value = "";
       document.getElementById("resFloorInput").value = "";
       document.getElementById("resFlatInput").value = "";
+      document.getElementById("resNameInput").value = "";
       renderAll();
     }
+
+    function openEditMember(memberId) {
+      if (!isAdmin) return;
+      const m = getAllResidents().find(r => r.id === memberId);
+      if (!m) return;
+      editingMemberId = memberId;
+      populateWingSelect("editResWing", m.wing);
+      document.getElementById("editResFloor").value = m.floor || "";
+      document.getElementById("editResFlat").value = m.flat || "";
+      document.getElementById("editResName").value = m.name || "";
+      document.getElementById("editResRole").value = m.role || "Owner";
+      openModal("editMemberModal");
+    }
+
+    document.getElementById("editMemberForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin || !editingMemberId) return;
+      residentOverrides[editingMemberId] = {
+        wing: document.getElementById("editResWing").value,
+        floor: document.getElementById("editResFloor").value.trim(),
+        flat: document.getElementById("editResFlat").value.trim(),
+        name: document.getElementById("editResName").value.trim(),
+        role: document.getElementById("editResRole").value
+      };
+      persistMeta();
+      closeModal("editMemberModal");
+      renderAll();
+    });
 
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, c => ({
@@ -831,68 +924,70 @@ MOBILE_UI = """<!doctype html>
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    function populateTriageWings(preferredWing = "") {
-      const sel = document.getElementById("triageWing");
-      const resWings = getAllResidents().map(r => r.wing).filter(Boolean);
-      const stateWings = getWings(appState || {}).filter(w => w !== "all");
-      const list = Array.from(new Set([...stateWings, ...resWings]));
-      const finalList = list.length ? list : ["B", "C", "D"];
-      sel.innerHTML = finalList.map(w => `<option value="${esc(w)}">Wing ${esc(w)}</option>`).join("");
-      if (preferredWing && finalList.includes(preferredWing)) sel.value = preferredWing;
-      else if (selectedWing !== "all" && finalList.includes(selectedWing)) sel.value = selectedWing;
-    }
-
-    function onTriageWingChange(preferredFloor = "", preferredName = "") {
+    function onTriageWingChange(preferredFloor = "", preferredFlat = "") {
       const wing = document.getElementById("triageWing").value;
       const floorSel = document.getElementById("triageFloor");
-      const wingResidents = getAllResidents().filter(r => r.wing === wing);
-      const floors = Array.from(new Set(wingResidents.map(r => r.floor).filter(Boolean)));
+      const wingResidents = getAllResidents().filter(r => String(r.wing) === String(wing));
+      const floors = Array.from(new Set(wingResidents.map(r => String(r.floor || "")).filter(Boolean)));
       if (!floors.length) {
-        floorSel.innerHTML = `<option value="">No floors added for Wing ${esc(wing)}</option>`;
+        floorSel.innerHTML = `<option value="">No floors</option>`;
       } else {
         floorSel.innerHTML = floors.map(f => `<option value="${esc(f)}">Floor ${esc(f)}</option>`).join("");
         if (preferredFloor && floors.includes(preferredFloor)) floorSel.value = preferredFloor;
       }
-      onTriageFloorChange(preferredName);
+      onTriageFloorChange(preferredFlat);
     }
 
-    function onTriageFloorChange(preferredName = "") {
+    function onTriageFloorChange(preferredFlat = "") {
       const wing = document.getElementById("triageWing").value;
       const floor = document.getElementById("triageFloor").value;
-      const nameSel = document.getElementById("triageNameSelect");
-      const matches = getAllResidents().filter(r => r.wing === wing && (!floor || r.floor === floor));
+      const flatSel = document.getElementById("triageFlatSelect");
+      const matches = getAllResidents().filter(r => String(r.wing) === String(wing) && (!floor || String(r.floor) === String(floor)));
       if (!matches.length) {
-        nameSel.innerHTML = `<option value="">No residents on this floor</option>`;
+        flatSel.innerHTML = `<option value="">No flats</option>`;
       } else {
-        nameSel.innerHTML = matches.map(r =>
-          `<option value="${esc(r.name)}" data-flat="${esc(r.flat || "")}" data-role="${esc(r.role || "Owner")}">${esc(r.name)} (${esc(r.role || "Owner")})</option>`
+        flatSel.innerHTML = matches.map(r =>
+          `<option value="${esc(r.id)}" data-name="${esc(r.name)}" data-flat="${esc(r.flat)}" data-role="${esc(r.role || "Owner")}" data-wing="${esc(r.wing)}" data-floor="${esc(r.floor)}">Flat ${esc(r.flat || "-")}</option>`
         ).join("");
-        if (preferredName) {
-          const found = Array.from(nameSel.options).find(o => o.value === preferredName);
-          if (found) nameSel.value = preferredName;
+        if (preferredFlat) {
+          const found = Array.from(flatSel.options).find(o => o.dataset.flat === preferredFlat || o.value === preferredFlat);
+          if (found) flatSel.value = found.value;
         }
       }
-      onTriageNameChange();
+      onTriageFlatChange();
     }
 
-    function onTriageNameChange() {
-      const sel = document.getElementById("triageNameSelect");
+    function onTriageFlatChange() {
+      const sel = document.getElementById("triageFlatSelect");
       const opt = sel.options[sel.selectedIndex];
-      const metaEl = document.getElementById("selectedResidentMeta");
+      const nameEl = document.getElementById("profileOccupantName");
+      const roleEl = document.getElementById("profileOccupantRole");
+      const locEl = document.getElementById("profileOccupantLocation");
+
       if (!opt || !opt.value) {
-        metaEl.textContent = "Add a resident for this Wing & Floor in Admin Mode to select from list.";
+        nameEl.textContent = "No member registered for this selection";
+        roleEl.className = "chip";
+        roleEl.textContent = "—";
+        locEl.textContent = "Admin can add a member with Wing, Floor, Flat No., and Owner/Tenant name.";
         return;
       }
-      const flat = opt.dataset.flat || "";
+      const name = opt.dataset.name || "";
       const role = opt.dataset.role || "Owner";
-      metaEl.innerHTML = `${flat ? `Flat <strong>${esc(flat)}</strong> · ` : ""}Status: <strong>${esc(role)}</strong>`;
+      const wing = opt.dataset.wing || "";
+      const floor = opt.dataset.floor || "";
+      const flat = opt.dataset.flat || "";
+
+      nameEl.textContent = name;
+      roleEl.className = role === "Tenant" ? "chip chip-tenant" : "chip chip-owner";
+      roleEl.textContent = role;
+      locEl.textContent = `My Profile: Wing ${wing} · Floor ${floor} · Flat ${flat} (${role})`;
     }
 
-    function openTriage(prefillName = "", prefillWing = "", prefillFloor = "") {
+    function openTriage(prefillWing = "", prefillFloor = "", prefillFlat = "") {
       document.getElementById("triageIssueType").value = "Water Supply";
       document.getElementById("triageMessage").value = "";
-      populateTriageWings(prefillWing);
-      onTriageWingChange(prefillFloor, prefillName);
+      populateWingSelect("triageWing", prefillWing);
+      onTriageWingChange(prefillFloor, prefillFlat);
       openModal("triageModal");
     }
 
@@ -905,14 +1000,6 @@ MOBILE_UI = """<!doctype html>
       activeTab = tab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       renderLedger();
-    }
-
-    function getWings(st) {
-      const s = new Set(["all", ...customWings]);
-      for (const r of getAllResidents()) if (r.wing) s.add(String(r.wing));
-      for (const x of (st.master_incidents || [])) if (x.wing) s.add(String(x.wing));
-      for (const x of (st.tickets || [])) if (x.wing) s.add(String(x.wing));
-      return Array.from(s);
     }
 
     function matchesWing(item) {
@@ -1082,7 +1169,7 @@ MOBILE_UI = """<!doctype html>
                 <span class="chip">${esc(t.status || "open")}</span>
               </div>
               <div class="item-sub">
-                ${t.wing ? `Wing ${esc(t.wing)} · ` : ""}${t.floor ? `Floor ${esc(t.floor)} · ` : ""}${t.sender ? `From ${esc(t.sender)}` : ""}
+                ${t.wing ? `Wing ${esc(t.wing)} · ` : ""}${t.floor ? `Floor ${esc(t.floor)} · ` : ""}${t.flat ? `Flat ${esc(t.flat)} · ` : ""}${t.sender ? `${esc(t.sender)}` : ""}
               </div>
               ${reply ? `<div class="inc-reply-box"><strong>Admin Reply:</strong> ${esc(reply)}</div>` : ""}
               ${isAdmin ? `
@@ -1099,23 +1186,26 @@ MOBILE_UI = """<!doctype html>
 
       const residents = getAllResidents().filter(matchesWing);
       if (!residents.length) {
-        box.innerHTML = `<div class="empty">No residents in this wing. Add residents in Admin Mode.</div>`;
+        box.innerHTML = `<div class="empty">No residents in this wing. Add members in Admin Mode.</div>`;
         return;
       }
       box.innerHTML = residents.map(r => {
         const roleBadge = (r.role || "Owner") === "Tenant" ? "chip chip-tenant" : "chip chip-owner";
         return `
-          <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
               <div class="item-head">
                 <span>${esc(r.name)}</span>
                 <span class="${roleBadge}">${esc(r.role || "Owner")}</span>
               </div>
               <div class="item-sub">
-                Wing ${esc(r.wing || "-")} · Floor ${esc(r.floor || "-")}${r.flat ? ` · Flat ${esc(r.flat)}` : ""}
+                Wing ${esc(r.wing || "-")} · Floor ${esc(r.floor || "-")} · Flat ${esc(r.flat || "-")}
               </div>
             </div>
-            <button type="button" class="btn-surface btn-sm" onclick="openTriage('${esc(r.name)}', '${esc(r.wing || "")}', '${esc(r.floor || "")}')">Complain</button>
+            <div style="display:flex;gap:6px;">
+              ${isAdmin ? `<button type="button" class="btn-surface btn-sm" onclick="openEditMember('${esc(r.id)}')"><span class="material-symbols-outlined">edit</span> Edit</button>` : ""}
+              <button type="button" class="btn-surface btn-sm" onclick="openTriage('${esc(r.wing || "")}', '${esc(r.floor || "")}', '${esc(r.flat || "")}')">My Profile &amp; Triage</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1125,28 +1215,48 @@ MOBILE_UI = """<!doctype html>
       const inc = getIncidents().find(x => (x.id || x.incident_id) === id);
       if (!inc) return;
       editingIncidentId = id;
+      const reply = adminReplies[id] || inc.admin_reply || "";
       document.getElementById("detailTitle").textContent = inc.title || id;
-      document.getElementById("detailStatus").value = inc.status || "active";
-      document.getElementById("detailReply").value = adminReplies[id] || inc.admin_reply || "";
-      document.getElementById("detailVendor").value = inc.vendor_status || "";
-
-      const others = getIncidents().filter(x => (x.id || x.incident_id) !== id);
-      const mergeSel = document.getElementById("mergeTargetSelect");
-      const mergeSec = document.getElementById("mergeIncidentSection");
-      if (isAdmin && others.length) {
-        mergeSec.style.display = "block";
-        mergeSel.innerHTML = others.map(o => `<option value="${esc(o.id || o.incident_id)}">${esc(o.title || o.id || o.incident_id)}</option>`).join("");
-      } else {
-        mergeSec.style.display = "none";
-      }
 
       document.getElementById("detailBody").innerHTML = `
         <div class="item-row">
           <div class="item-sub mono">ID: ${esc(id)}</div>
-          <div class="item-sub">Severity: <strong>${esc(inc.severity || "NORMAL")}</strong> · Wing: <strong>${esc(inc.wing || "-")}</strong></div>
+          <div class="item-sub">Status: <strong>${esc(inc.status || "active")}</strong> · Severity: <strong>${esc(inc.severity || "NORMAL")}</strong> · Wing: <strong>${esc(inc.wing || "-")}</strong></div>
           ${inc.summary ? `<div class="item-sub" style="margin-top:8px;">${esc(inc.summary)}</div>` : ""}
+          ${inc.vendor_status ? `<div class="item-sub" style="margin-top:6px;">Vendor Status: <strong>${esc(inc.vendor_status)}</strong></div>` : ""}
+          ${reply ? `<div class="inc-reply-box"><strong>Admin Reply:</strong> ${esc(reply)}</div>` : ""}
         </div>
       `;
+
+      const adminSec = document.getElementById("adminIncidentControls");
+      const actionsEl = document.getElementById("detailActions");
+
+      if (isAdmin) {
+        adminSec.style.display = "block";
+        document.getElementById("detailStatus").value = inc.status || "active";
+        document.getElementById("detailReply").value = reply;
+        document.getElementById("detailVendor").value = inc.vendor_status || "";
+
+        const others = getIncidents().filter(x => (x.id || x.incident_id) !== id);
+        const mergeSel = document.getElementById("mergeTargetSelect");
+        const mergeSec = document.getElementById("mergeIncidentSection");
+        if (others.length) {
+          mergeSec.style.display = "block";
+          mergeSel.innerHTML = others.map(o => `<option value="${esc(o.id || o.incident_id)}">${esc(o.title || o.id || o.incident_id)}</option>`).join("");
+        } else {
+          mergeSec.style.display = "none";
+        }
+
+        actionsEl.innerHTML = `
+          <button type="button" class="btn-success" onclick="quickResolveModal()"><span class="material-symbols-outlined">check_circle</span> Mark Resolved</button>
+          <button type="button" class="btn-surface" onclick="closeModal('detailModal')">Close</button>
+          <button type="button" class="btn-primary" onclick="saveIncident()">Save Changes</button>
+        `;
+      } else {
+        adminSec.style.display = "none";
+        actionsEl.innerHTML = `<button type="button" class="btn-surface" onclick="closeModal('detailModal')">Close</button>`;
+      }
+
       openModal("detailModal");
     }
 
@@ -1179,13 +1289,13 @@ MOBILE_UI = """<!doctype html>
     }
 
     async function quickResolveModal() {
-      if (!editingIncidentId) return;
+      if (!isAdmin || !editingIncidentId) return;
       document.getElementById("detailStatus").value = "resolved";
       await saveIncident();
     }
 
     async function saveIncident() {
-      if (!editingIncidentId) return;
+      if (!isAdmin || !editingIncidentId) return;
       clearErr();
       const replyVal = document.getElementById("detailReply").value.trim();
       adminReplies[editingIncidentId] = replyVal;
@@ -1322,6 +1432,8 @@ MOBILE_UI = """<!doctype html>
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || "Failed to reset state");
         appState = data.state || data;
+        customResidents = [];
+        residentOverrides = {};
         adminReplies = {};
         mergedRecords = { merged_incident_ids: [], merged_ticket_ids: [] };
         autoClusteredIncidents = [];
@@ -1354,15 +1466,16 @@ MOBILE_UI = """<!doctype html>
       try {
         const wing = document.getElementById("triageWing").value;
         const floor = document.getElementById("triageFloor").value;
-        const nameSel = document.getElementById("triageNameSelect");
-        const sender = nameSel.value.trim();
-        const flat = nameSel.options[nameSel.selectedIndex]?.dataset.flat || "";
-        const role = nameSel.options[nameSel.selectedIndex]?.dataset.role || "Owner";
+        const flatSel = document.getElementById("triageFlatSelect");
+        const opt = flatSel.options[flatSel.selectedIndex];
+        const sender = (opt?.dataset.name || "").trim();
+        const flat = (opt?.dataset.flat || "").trim();
+        const role = opt?.dataset.role || "Owner";
         const issueType = document.getElementById("triageIssueType").value;
         const desc = document.getElementById("triageMessage").value.trim();
 
-        if (!sender) {
-          showErr("Please select a resident name from the dropdown.");
+        if (!sender || !flat) {
+          showErr("Please select a Wing, Floor, and Flat with a registered Owner/Tenant.");
           return;
         }
 
@@ -1414,6 +1527,7 @@ def index():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
 
 
 
